@@ -49,6 +49,15 @@ app.get('/', (req, res) => {
     });
 });
 
+// Health check endpoint
+app.get('/api/health', (req, res) => {
+    res.status(200).json({ 
+        status: 'online',
+        message: 'Backend API is running',
+        timestamp: new Date().toISOString()
+    });
+});
+
 // Contact form endpoint
 app.post('/api/contact', contactLimiter, async (req, res) => {
     try {
