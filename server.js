@@ -36,12 +36,23 @@ const contactLimiter = rateLimit({
     message: { error: 'Too many contact requests. Please try again later.' }
 });
 
-// Email transporter configuration
+// Email transporter configuration with better error handling
 const transporter = nodemailer.createTransport({
     service: 'gmail',
     auth: {
         user: process.env.EMAIL_USER || 'drgdswfrgg@gmail.com',
-        pass: process.env.EMAIL_PASSWORD // App password from Gmail
+        pass: process.env.EMAIL_PASSWORD
+    },
+    timeout: 10000 // 10 second timeout
+});
+
+// Verify transporter on startup
+transporter.verify(function(error, success) {
+    if (error) {
+        console.error('❌ Email transporter error:', error);
+        console.error('⚠️ Check EMAIL_PASSWORD environment variable!');
+    } else {
+        console.log('✓ Email server is ready');
     }
 });
 
@@ -84,6 +95,15 @@ app.post('/api/contact', contactLimiter, async (req, res) => {
         if (!emailRegex.test(email)) {
             return res.status(400).json({ 
                 error: 'Invalid email address' 
+            });
+        }
+
+        // Check if EMAIL_PASSWORD is configured
+        if (!process.env.EMAIL_PASSWORD) {
+            console.error('❌ EMAIL_PASSWORD not configured!');
+            return res.status(500).json({ 
+                error: 'Email service not configured. Contact admin.',
+                hint: 'Set EMAIL_PASSWORD environment variable on Render'
             });
         }
 
