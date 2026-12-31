@@ -10,14 +10,23 @@ const PORT = process.env.PORT || 3000;
 
 // Security middleware
 app.use(helmet());
+
+// Enhanced CORS configuration
 app.use(cors({
     origin: [
         'https://gcse-mathematics.vercel.app',
         'https://revision-book-store.vercel.app',
         'http://localhost:3000',
         'http://127.0.0.1:3000'
-    ]
+    ],
+    credentials: true,
+    methods: ['GET', 'POST', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization']
 }));
+
+// Handle preflight requests
+app.options('*', cors());
+
 app.use(express.json());
 
 // Rate limiting - 5 messages per 15 minutes per IP
